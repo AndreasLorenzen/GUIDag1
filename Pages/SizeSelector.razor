@@ -1,0 +1,15 @@
+﻿<h3>Vælg størrelse</h3>
+
+<button class="btn btn-primary" @onclick='() => VaelgStoerrelse("small")'>Lille</button>
+<button class="btn btn-primary" @onclick='() => VaelgStoerrelse("medium")'>Mellem</button>
+<button class="btn btn-primary" @onclick='() => VaelgStoerrelse("large")'>Stor</button>
+
+@code {
+    [Parameter]
+    public EventCallback<string> OnSizeSelected { get; set; }
+
+    private async Task VaelgStoerrelse(string stoerrelse)
+    {
+        await OnSizeSelected.InvokeAsync(stoerrelse);
+    }
+}

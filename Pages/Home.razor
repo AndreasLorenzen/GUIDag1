@@ -1,0 +1,108 @@
+﻿@page "/"
+@inject IJSRuntime JS
+
+<PageTitle>Billedgalleri</PageTitle>
+
+<h1>Billedgalleri</h1>
+
+@if (visning == "galleri")
+{
+    @if (billeder is null || !billeder.Any())
+    {
+        <p><em>Ingen billeder fundet</em></p>
+    }
+    else
+    {
+        <div style="display:flex; gap:20px;">
+            @foreach (var billede in billeder)
+            {
+                <div>
+                    <img src="@billede" width="150" style="cursor:pointer"
+                         @onclick="() => KlikPaaBillede(billede)" />
+                </div>
+            }
+        </div>
+    }
+}
+else if (visning == "detalje1")
+{
+    <img src="@valgtBillede" width="400" />
+    <p><a href="#" @onclick="GaaTilbage" @onclick:preventDefault>← Tilbage</a></p>
+}
+else if (visning == "vaelgStoerrelse")
+{
+    <SizeSelector OnSizeSelected="HaandterStoerrelseValgt" />
+}
+else if (visning == "visStoerrelse")
+{
+    <img src="@valgtBillede" width="@Bredde" />
+    <p><a href="#" @onclick="GaaTilbage" @onclick:preventDefault>← Tilbage til galleri</a></p>
+}
+else if (visning == "downloadKlar")
+{
+    <h2>Download gennemført ✅</h2>
+    <p>Billedet er downloadet til din download-mappe.</p>
+    <p><a href="#" @onclick="GaaTilbage" @onclick:preventDefault>← Tilbage til galleri</a></p>
+}
+
+@code {
+    private List<string>? billeder;
+    private string visning = "galleri";
+    private string? valgtBillede;
+    private string? valgtStoerrelse;
+
+    // 4.7: Kører når siden loades
+    protected override Task OnInitializedAsync()
+    {
+        var alle = new List<string>
+        {
+            "img/IMG_7253.jpg",
+            "img/Skærmbillede 2025-03-30 215950.png",
+            "img/Skærmbillede 2025-06-09 215258.png",
+        };
+
+        // Her kunne man tjekke rigtigt om filerne findes (fx via HttpClient HEAD-kald)
+        billeder = alle;
+
+        return Task.CompletedTask;
+    }
+
+    private void KlikPaaBillede(string sti)
+    {
+        valgtBillede = sti;
+
+        if (sti.Contains("IMG_7253"))
+            visning = "detalje1";
+        else if (sti.Contains("215950"))
+            visning = "vaelgStoerrelse";
+        else if (sti.Contains("215258"))
+            _ = StartDownload(sti);
+    }
+
+    // 4.5 + 4.6: Callback fra child-komponent, metode med parameter
+    private void HaandterStoerrelseValgt(string stoerrelse)
+    {
+        valgtStoerrelse = stoerrelse;
+        visning = "visStoerrelse";
+    }
+
+    private int Bredde => valgtStoerrelse switch
+    {
+        "small" => 150,
+        "medium" => 350,
+        "large" => 600,
+        _ => 300
+    };
+
+    private async Task StartDownload(string sti)
+    {
+        await JS.InvokeVoidAsync("downloadFile", sti);
+        visning = "downloadKlar";
+        StateHasChanged();
+    }
+
+    private void GaaTilbage()
+    {
+        visning = "galleri";
+    }
+}
